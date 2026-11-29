@@ -415,6 +415,12 @@ body.viewer .vwexit{display:block;position:absolute;right:max(10px,env(safe-area
   .board .osae{min-width:112px;padding:4px 12px}
   .board .osae span{font-size:13px}
   .board .osae b{font-size:clamp(36px,11vw,56px)}
+  /* 並び順：試合時間 → 赤白のポイント → 抑え込み・始め・リプレイ（親指で押しやすい下側に） */
+  .ctrlzone{display:contents}
+  .ctrlzone > *{grid-column:1 / -1}
+  .top{order:1} .stage{order:2} .banner{order:3} .board{order:4}
+  .app > .side{order:5}
+  .ctrlzone > .ctl{order:6} .ctrlzone > .rpl{order:7} .tools{order:8} .log{order:9}
 }
 /* カメラなし表示のときは、画面の大きなスコアボードに時間が出ているので、画面外の試合時間・抑え込み時間は出さない */
 body.boardon .board{display:none!important}
@@ -2056,7 +2062,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 49　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 50　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
