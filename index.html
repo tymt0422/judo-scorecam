@@ -111,6 +111,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .ob.w{background:var(--white-side);color:var(--white-ink)}
 .ob.b{background:var(--blue-side);color:var(--blue-ink)}
 .ob small{display:block;font-size:11px;font-weight:700;opacity:.7}
+.ob:disabled{opacity:.3;cursor:default;transform:none}
 .toketa{grid-column:span 2;background:var(--clock);color:#1a1200;border-radius:var(--r);font-weight:900;font-size:19px}
 /* 抑え込みボタンはスコア欄と同じ左右に置く：[左の抑え込み][始め][右の抑え込み] */
 .ctl{grid-template-columns:1fr 1.9fr 1fr}
@@ -903,6 +904,7 @@ function toggleClock(){
 
 function startOsae(side){
   if (M.result || M.osae) return;
+  if (!M.running) return;   // 待て（時計が止まっている）ときは抑え込みを始めない
   if (!M.gs && M.remain <= 0) return;
   M.osae = {side, t:0, got:null}; M.osaeHold = null; M.sono = false;
   M.running = true;
@@ -993,6 +995,9 @@ function render(){
     const boardShown = document.body.classList.contains('nocam') || !$('bv').hidden;
     document.body.classList.toggle('boardon', boardShown);   // 画面外の試合時間も隠す（CSS）
     setHidden(box, box === 'osaeBox' ? (!od || boardShown) : !o); setHidden(tk, !o); setHidden(ow, !!o); setHidden(obb, !!o);
+    // 待て（時計が止まっている）・試合終了のときは抑え込みボタンを押せないようにする
+    const noOsae = !M.running || !!M.result;
+    if ($(ow).disabled !== noOsae) { $(ow).disabled = noOsae; $(obb).disabled = noOsae; }
     if (od) {
       const el = $(box); el.classList.toggle('w', od.side==='w'); el.classList.toggle('b', od.side==='b'); el.classList.toggle('held', !!hd);
       setText(lbl, name(od.side) + (hd ? ' 解けた' : ' 抑え込み'));
@@ -2062,7 +2067,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 50　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 51　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
