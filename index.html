@@ -252,6 +252,14 @@ body{background:radial-gradient(130% 55% at 50% -8%,#15244a 0%,rgba(6,9,16,0) 62
 .rt.solo .rtround{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));
   flex-direction:row;gap:12px;padding:4px 0;z-index:1}
 .rt.solo .rthead h2{visibility:hidden}
+/* 操作ボタン（一時停止・次へ・リセット）は右側に縦に並べ、数字に高さを全部使う */
+.rt.solo{--ctlw:clamp(110px,15vw,180px)}
+.rt.solo .rthead{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2}
+.rt.solo .rtctl{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:var(--ctlw);
+  top:calc(max(10px,env(safe-area-inset-top,0px)) + 48px);bottom:max(10px,env(safe-area-inset-bottom,0px));flex-direction:column}
+.rt.solo .rtctl button{flex:1;padding:6px;font-size:clamp(15px,2.2vw,22px);border-radius:18px}
+.rt.solo .rtctl .rtgo{flex:2}
+.rt.solo .rtmain{margin-right:calc(var(--ctlw) + 8px)}
 .rt.solo .rtlin{display:flex;flex-direction:column;justify-content:flex-end;width:12px;flex:none;border-radius:99px;
   background:rgba(255,255,255,.08);overflow:hidden}
 .rt.solo .rtlin i{display:block;width:100%;height:var(--p,0%);border-radius:inherit;background:linear-gradient(0deg,var(--c2),var(--c1));
@@ -2105,7 +2113,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 53　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 54　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
