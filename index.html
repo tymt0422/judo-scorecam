@@ -253,11 +253,14 @@ body{background:radial-gradient(130% 55% at 50% -8%,#15244a 0%,rgba(6,9,16,0) 62
   flex-direction:row;gap:12px;padding:4px 0;z-index:1}
 .rt.solo .rthead h2{visibility:hidden}
 /* 操作ボタン（一時停止・次へ・リセット）は右側に縦に並べ、数字に高さを全部使う */
-.rt.solo{--ctlw:clamp(110px,15vw,180px)}
-.rt.solo .rthead{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2}
-.rt.solo .rtctl{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:var(--ctlw);
-  top:calc(max(10px,env(safe-area-inset-top,0px)) + 48px);bottom:max(10px,env(safe-area-inset-bottom,0px));flex-direction:column}
-.rt.solo .rtctl button{flex:1;padding:6px;font-size:clamp(15px,2.2vw,22px);border-radius:18px}
+.rt.solo{--ctlw:clamp(72px,8.5vw,104px)}
+.rt.solo .rthead{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;width:var(--ctlw)}
+.rt.solo .rthead h2{display:none}
+.rt.solo .rthb{flex-direction:column;width:100%;gap:5px}
+.rt.solo .rtx{padding:5px 0;font-size:11px;text-align:center;border-radius:10px}
+.rt.solo .rtctl{position:absolute;right:max(12px,env(safe-area-inset-right,0px));width:var(--ctlw);gap:6px;
+  top:calc(max(10px,env(safe-area-inset-top,0px)) + 66px);bottom:max(10px,env(safe-area-inset-bottom,0px));flex-direction:column}
+.rt.solo .rtctl button{flex:1;padding:4px;font-size:clamp(12px,1.6vw,17px);letter-spacing:0;border-radius:14px}
 .rt.solo .rtctl .rtgo{flex:2}
 .rt.solo .rtmain{margin-right:calc(var(--ctlw) + 8px)}
 .rt.solo .rtlin{display:flex;flex-direction:column;justify-content:flex-end;width:12px;flex:none;border-radius:99px;
@@ -1978,12 +1981,15 @@ function rtSize(){
     const c = RTC[RT.ph], len = c.time.textContent.length;
     const Hs = main.clientHeight;   // 本数の表示は左上に重ねるので、高さは全部使える
     c.el.style.width = W + 'px'; c.el.style.height = Hs + 'px';
-    const tf = Math.floor(Math.min((W * .96 - 12) / (len * .55 + .1), Hs * 1.08));   // 横は数字＋右の縦棒が入る幅
+    // 実際の数字の幅を測って、横幅（数字＋右の縦棒）いっぱい・高さいっぱいの大きい方に合わせる
+    c.time.style.fontSize = '100px';
+    const ratio = c.time.getBoundingClientRect().width / 100 || len * .55;
+    const tf = Math.floor(Math.min((W * .97 - 12) / (ratio + .05), Hs * 1.1));
     c.time.style.fontSize = tf + 'px';
     const bar = c.lin.parentNode;
     bar.style.width = ''; bar.style.marginTop = '0px';
     bar.style.height = Math.floor(tf * .7) + 'px';
-    bar.style.marginLeft = Math.floor(tf * .1) + 'px';
+    bar.style.marginLeft = Math.floor(tf * .05) + 'px';
     return;
   }
   pair.classList.toggle('col', !row);
@@ -2113,7 +2119,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 54　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 55　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
