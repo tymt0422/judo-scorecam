@@ -244,12 +244,18 @@ body{background:radial-gradient(130% 55% at 50% -8%,#15244a 0%,rgba(6,9,16,0) 62
 .rt.solo .rtcard:not(.on){display:none}
 .rt.solo .rtcard svg{display:none}
 .rt.solo .rtcard{cursor:default}
-.rt.solo .rttime{line-height:.9}
-.rt.solo .rtround{flex-direction:row;gap:12px;padding:0 14px}
+/* 「乱取り・休憩」の文字は出さず（色で分かる）、数字をできるだけ大きく。
+   進み具合は数字の右の縦棒（下から伸びる）、本数は左上に移す */
+.rt.solo .rtphase,.rt.solo .rthint{display:none}
+.rt.solo .rtin{flex-direction:row;align-items:center}
+.rt.solo .rttime{line-height:.86}
+.rt.solo .rtround{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:max(14px,env(safe-area-inset-top,0px));
+  flex-direction:row;gap:12px;padding:4px 0;z-index:1}
 .rt.solo .rthead h2{visibility:hidden}
-.rt.solo .rtlin{display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.rt.solo .rtlin i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--c2),var(--c1));
-  box-shadow:0 0 14px var(--c1);transition:width .1s linear}
+.rt.solo .rtlin{display:flex;flex-direction:column;justify-content:flex-end;width:12px;flex:none;border-radius:99px;
+  background:rgba(255,255,255,.08);overflow:hidden}
+.rt.solo .rtlin i{display:block;width:100%;height:var(--p,0%);border-radius:inherit;background:linear-gradient(0deg,var(--c2),var(--c1));
+  box-shadow:0 0 14px var(--c1);transition:height .1s linear}
 .rt.solo .rttime{text-shadow:0 0 40px color-mix(in srgb,var(--c1) 50%,transparent)}
 .rt.solo.last.running .rttime{animation:rtpulseT 1s ease-in-out infinite}
 @keyframes rtpulseT{50%{text-shadow:0 0 70px var(--c1)}}
@@ -1900,7 +1906,7 @@ function rtRender(){
     c.ph.textContent = fin ? '終了' : k === 'work' ? '乱取り' + (on && !RT.running ? '・停止中' : '')
       : (full ? '休憩' : '休憩なし') + (on && !RT.running ? '・停止中' : '');
     c.bar.setAttribute('stroke-dasharray', p.toFixed(2) + ' 100');
-    c.lin.style.width = p.toFixed(2) + '%';   // 横向きで1つだけ大きく出すときの横棒
+    c.lin.style.setProperty('--p', p.toFixed(2) + '%');   // 横向きで1つだけ大きく出すときの縦棒
     // 先端の光る点と、外側の目盛り（進んだ分だけ点灯）
     if (p > 0 && p < 100) { const a = p / 100 * 2 * Math.PI; c.dot.setAttribute('cx', (50 + 42 * Math.cos(a)).toFixed(2)); c.dot.setAttribute('cy', (50 + 42 * Math.sin(a)).toFixed(2)); c.dot.style.display = ''; }
     else c.dot.style.display = 'none';
@@ -1962,14 +1968,14 @@ function rtSize(){
   $('rt').classList.toggle('solo', solo);
   if (solo) {
     const c = RTC[RT.ph], len = c.time.textContent.length;
-    c.el.style.width = W + 'px'; c.el.style.height = H + 'px';
-    const tf = Math.floor(Math.min(W * .92 / (len * .55), H * .76));
+    const Hs = main.clientHeight;   // 本数の表示は左上に重ねるので、高さは全部使える
+    c.el.style.width = W + 'px'; c.el.style.height = Hs + 'px';
+    const tf = Math.floor(Math.min((W * .96 - 12) / (len * .55 + .1), Hs * 1.08));   // 横は数字＋右の縦棒が入る幅
     c.time.style.fontSize = tf + 'px';
-    c.ph.style.fontSize = Math.max(14, Math.floor(H * .075)) + 'px';
-    c.ph.style.marginBottom = Math.floor(H * .02) + 'px';
-    c.lin.parentNode.style.width = Math.floor(Math.min(W * .8, tf * len * .55)) + 'px';
-    c.lin.parentNode.style.marginTop = Math.floor(H * .02) + 'px';
-    c.hint.style.fontSize = Math.max(11, Math.floor(H * .04)) + 'px';
+    const bar = c.lin.parentNode;
+    bar.style.width = ''; bar.style.marginTop = '0px';
+    bar.style.height = Math.floor(tf * .7) + 'px';
+    bar.style.marginLeft = Math.floor(tf * .1) + 'px';
     return;
   }
   pair.classList.toggle('col', !row);
@@ -2099,7 +2105,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 52　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 53　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
