@@ -239,6 +239,20 @@ body{background:radial-gradient(130% 55% at 50% -8%,#15244a 0%,rgba(6,9,16,0) 62
 .rt.paused .rtcard.on,.rt[data-ph="done"] .rtcard.on{--c1:#ffd166;--c2:#ff9f1c;--tc:#ffe2a3}
 .rt.last .rtcard.on{--c1:#ff7a6b;--c2:#e5173f;--tc:#ff8f84}
 .rtcard.dim{opacity:.32}
+/* 横向きで進行中：動いている方だけを全画面に大きく（円の代わりに下の横棒で進み具合） */
+.rtlin{display:none}
+.rt.solo .rtcard:not(.on){display:none}
+.rt.solo .rtcard svg{display:none}
+.rt.solo .rtcard{cursor:default}
+.rt.solo .rttime{line-height:.9}
+.rt.solo .rtround{flex-direction:row;gap:12px;padding:0 14px}
+.rt.solo .rthead h2{visibility:hidden}
+.rt.solo .rtlin{display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rt.solo .rtlin i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--c2),var(--c1));
+  box-shadow:0 0 14px var(--c1);transition:width .1s linear}
+.rt.solo .rttime{text-shadow:0 0 40px color-mix(in srgb,var(--c1) 50%,transparent)}
+.rt.solo.last.running .rttime{animation:rtpulseT 1s ease-in-out infinite}
+@keyframes rtpulseT{50%{text-shadow:0 0 70px var(--c1)}}
 .rthint{color:#8a94a8;font-weight:700;letter-spacing:.08em;white-space:nowrap}
 .rt.running .rthint{visibility:hidden}
 /* 時間・本数を選ぶホイール */
@@ -1886,6 +1900,7 @@ function rtRender(){
     c.ph.textContent = fin ? '終了' : k === 'work' ? '乱取り' + (on && !RT.running ? '・停止中' : '')
       : (full ? '休憩' : '休憩なし') + (on && !RT.running ? '・停止中' : '');
     c.bar.setAttribute('stroke-dasharray', p.toFixed(2) + ' 100');
+    c.lin.style.width = p.toFixed(2) + '%';   // 横向きで1つだけ大きく出すときの横棒
     // 先端の光る点と、外側の目盛り（進んだ分だけ点灯）
     if (p > 0 && p < 100) { const a = p / 100 * 2 * Math.PI; c.dot.setAttribute('cx', (50 + 42 * Math.cos(a)).toFixed(2)); c.dot.setAttribute('cy', (50 + 42 * Math.sin(a)).toFixed(2)); c.dot.style.display = ''; }
     else c.dot.style.display = 'none';
@@ -1923,11 +1938,12 @@ const RTC = {};
     '<g class="ticks">' + tk + '</g><circle class="trk" cx="50" cy="50" r="42"/>' +
     '<circle class="bar" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="0 100" style="stroke:url(#rtGrad-' + k + ')"/>' +
     '<circle class="dot" cx="92" cy="50" r="2.6" style="display:none"/></svg>' +
-    '<div class="rtin"><div class="rtphase"></div><div class="rttime"></div><div class="rthint">タップで変更</div></div></div>').join('');
+    '<div class="rtin"><div class="rtphase"></div><div class="rttime"></div><div class="rtlin"><i></i></div><div class="rthint">タップで変更</div></div></div>').join('');
   for (const el of $('rtPair').children) {
     const k = el.dataset.k;
     RTC[k] = {el, bar:el.querySelector('.bar'), dot:el.querySelector('.dot'), ticks:el.querySelector('.ticks'),
-              ph:el.querySelector('.rtphase'), time:el.querySelector('.rttime'), hint:el.querySelector('.rthint'), lit:-1};
+              ph:el.querySelector('.rtphase'), time:el.querySelector('.rttime'), hint:el.querySelector('.rthint'),
+              lin:el.querySelector('.rtlin i'), lit:-1};
     el.onclick = () => rtPick(k);
   }
 })();
@@ -1937,9 +1953,25 @@ function rtSize(){
   const row = innerWidth > innerHeight, gap = 14;
   const W = main.clientWidth, H = main.clientHeight - $('rtRoundBtn').offsetHeight - 10;
   const d = Math.max(110, Math.floor(row ? Math.min(H, (W - gap) / 2 * .96) : Math.min(W * .9, (H - gap) / 2)));
-  const lens = RTC.work.time.textContent.length + ',' + RTC.rest.time.textContent.length, key = d + ':' + row + ':' + lens;
+  // 横向きで乱取り・休憩が進行中（一時停止中も）は、動いている方だけを画面いっぱいに大きく出す
+  const solo = row && (RT.ph === 'work' || RT.ph === 'rest');
+  const lens = RTC.work.time.textContent.length + ',' + RTC.rest.time.textContent.length;
+  const key = d + ':' + row + ':' + lens + ':' + (solo ? RT.ph + W + 'x' + H : '');
   if (key === rtSizeKey) return;
   rtSizeKey = key;
+  $('rt').classList.toggle('solo', solo);
+  if (solo) {
+    const c = RTC[RT.ph], len = c.time.textContent.length;
+    c.el.style.width = W + 'px'; c.el.style.height = H + 'px';
+    const tf = Math.floor(Math.min(W * .92 / (len * .55), H * .76));
+    c.time.style.fontSize = tf + 'px';
+    c.ph.style.fontSize = Math.max(14, Math.floor(H * .075)) + 'px';
+    c.ph.style.marginBottom = Math.floor(H * .02) + 'px';
+    c.lin.parentNode.style.width = Math.floor(Math.min(W * .8, tf * len * .55)) + 'px';
+    c.lin.parentNode.style.marginTop = Math.floor(H * .02) + 'px';
+    c.hint.style.fontSize = Math.max(11, Math.floor(H * .04)) + 'px';
+    return;
+  }
   pair.classList.toggle('col', !row);
   pair.style.gap = gap + 'px';
   for (const k of ['work', 'rest']) {
@@ -2067,7 +2099,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 51　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 52　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
