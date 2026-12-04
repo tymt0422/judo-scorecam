@@ -344,6 +344,49 @@ body{background:radial-gradient(130% 55% at 50% -8%,#15244a 0%,rgba(6,9,16,0) 62
 @media (orientation:landscape){
   .rtctl button{padding:10px}
 }
+/* タイマー／ストップウォッチの切り替え（上の左） */
+.rtmode{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.rtmode button{background:none;border:0;border-radius:999px;padding:6px 10px;font-weight:800;font-size:12px;letter-spacing:.04em;color:#8a94a8;white-space:nowrap}
+.rtmode button[aria-pressed="true"]{background:rgba(255,255,255,.15);color:#fff}
+.rt.solo .rtmode{display:none}
+.rt.swm .rtmain,.rt.swm .rtctl,.rt.swm #rtSnd{display:none}
+/* ストップウォッチ */
+.swv{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;--c1:#7cc0ff}
+.swv[hidden]{display:none}
+.rt.swrun .swv{--c1:#5cf59a}
+.rt.swpause .swv{--c1:#ffd166}
+.swmain{flex:none;display:flex;align-items:center;justify-content:center;padding:10px 0;min-width:0}
+.swtime{font-family:"DIN Alternate","Bahnschrift","DIN Condensed","Roboto Condensed","Helvetica Neue",sans-serif;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;text-shadow:0 0 36px color-mix(in srgb,var(--c1) 45%,transparent)}
+.swtime small{font-size:.6em;color:var(--c1);margin-left:.03em}
+.rt.swpause .swtime{color:#ffe2a3}
+.swside{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.swctl{display:flex;gap:8px}
+.swctl button{border-radius:999px;padding:15px 10px;font-weight:900;font-size:18px;letter-spacing:.08em}
+.rt.swrun .swctl .rtgo{background:linear-gradient(135deg,#ff7a6b,#e5173f);color:#fff;box-shadow:0 8px 28px rgba(229,23,63,.3)}
+.swlaps{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.08)}
+.swlaps li{display:flex;align-items:baseline;gap:10px;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.swlaps b{flex:1;font-size:13px;font-weight:800;color:#8a94a8;letter-spacing:.06em}
+.swlaps span,.swlaps em{font-family:"DIN Alternate","Bahnschrift",inherit;font-weight:700;font-variant-numeric:tabular-nums;font-style:normal}
+.swlaps span{font-size:20px;color:#e8ecf4}
+.swlaps em{font-size:13px;color:#6b7487;min-width:5.6em;text-align:right}
+.swlaps li.cur span{color:#fff}
+.swlaps li.best span{color:#5cf59a}
+.swlaps li.worst span{color:#ff7a6b}
+/* 横向き：右の列を細くして（ボタンは縦に重ね、ラップは通算を省く）、残りの幅を全部数字に使う */
+@media (orientation:landscape){
+  .swv{flex-direction:row;gap:10px}
+  .swmain{flex:1;padding:0}
+  .swtime small{font-size:.5em}
+  .swside{flex:none;width:clamp(130px,18vw,210px);gap:8px}
+  .swctl{order:2;flex-direction:column;gap:6px}
+  .swctl button{padding:10px 6px;font-size:16px;letter-spacing:.04em}
+  .swctl .rtgo{order:-1;padding:14px 6px}
+  .swlaps li{padding:7px 4px;gap:6px}
+  .swlaps b{font-size:11px;letter-spacing:0}
+  .swlaps span{font-size:16px}
+  .swlaps em{display:none}
+}
 
 /* sheets */
 .sheet{position:fixed;inset:0;background:rgba(3,6,12,.92);z-index:20;display:flex;flex-direction:column;
@@ -571,7 +614,7 @@ body.boardon .board{display:none!important}
         <button class="gbtn" id="btnView">タブレット・PCに表示</button>
       </div>
       <div class="row sub rtrow">
-        <button class="gbtn" id="btnRandori">乱取りタイマー</button>
+        <button class="gbtn" id="btnRandori">タイマー・ストップウォッチ</button>
       </div>
       <p id="startMsg">撮影しながら時間とスコアを記録し、数秒前の映像をすぐ見返せます。</p>
     </div>
@@ -680,7 +723,7 @@ body.boardon .board{display:none!important}
 <div class="sheet st" id="st" hidden>
   <form id="stForm">
     <h2>設定</h2>
-    <button type="button" class="cancel" id="stRandori">乱取りタイマーを開く</button>
+    <button type="button" class="cancel" id="stRandori">タイマー・ストップウォッチを開く</button>
     <div class="sec">選手</div>
     <div class="f"><label for="sNameW">白の選手名</label><input type="text" id="sNameW" maxlength="16"></div>
     <div class="f"><label for="sColor">色の組み合わせ<small>大会に合わせて選びます</small></label>
@@ -765,9 +808,9 @@ body.boardon .board{display:none!important}
   </form>
 </div>
 
-<!-- 乱取りタイマー：乱取り→休憩を決めた本数くり返す -->
+<!-- タイマー・ストップウォッチ。タイマー：乱取り→休憩を決めた本数くり返す。上の切り替えでストップウォッチ -->
 <div class="sheet rt" id="rt" hidden>
-  <div class="rthead"><h2>乱取りタイマー</h2><span class="rthb"><button type="button" class="rtx" id="rtSnd">音の設定</button><button type="button" class="rtx" id="rtExit">終了</button></span></div>
+  <div class="rthead"><div class="rtmode"><button type="button" id="mdTimer" aria-pressed="true">タイマー</button><button type="button" id="mdSw" aria-pressed="false">ストップウォッチ</button></div><span class="rthb"><button type="button" class="rtx" id="rtSnd">音の設定</button><button type="button" class="rtx" id="rtExit">終了</button></span></div>
   <div class="rtmain">
     <!-- 乱取りと休憩の円（中身はスクリプトで作る）。円の周りと外側の目盛りが時間とともに進む。タップで時間を変更 -->
     <div class="rtpair" id="rtPair"></div>
@@ -777,6 +820,17 @@ body.boardon .board{display:none!important}
     <button type="button" class="rtgo" id="rtGo">スタート</button>
     <button type="button" class="rtsub" id="rtSkip">次へ</button>
     <button type="button" class="rtsub" id="rtReset">リセット</button>
+  </div>
+  <!-- ストップウォッチ（上の切り替えで表示）。経過時間を大きく、ボタンとラップの一覧 -->
+  <div class="swv" id="swv" hidden>
+    <div class="swmain" id="swMain"><div class="swtime" id="swTime">00:00<small>.00</small></div></div>
+    <div class="swside">
+      <div class="swctl">
+        <button type="button" class="rtsub" id="swLap" disabled>ラップ</button>
+        <button type="button" class="rtgo" id="swGo">スタート</button>
+      </div>
+      <ol class="swlaps" id="swLaps"></ol>
+    </div>
   </div>
 </div>
 
@@ -1914,8 +1968,8 @@ function rtRender(){
     c.el.classList.toggle('on', on || fin);
     c.el.classList.toggle('dim', RT.ph !== 'idle' && !on && !fin);
     c.time.textContent = fmtMS(on ? s : fin ? 0 : full / 1000);
-    c.ph.textContent = fin ? '終了' : k === 'work' ? '乱取り' + (on && !RT.running ? '・停止中' : '')
-      : (full ? '休憩' : '休憩なし') + (on && !RT.running ? '・停止中' : '');
+    // 名前は英語で短く（止めているときは色が黄色になるので付け足しはしない）
+    c.ph.textContent = fin ? 'DONE' : k === 'work' ? 'WORK' : full ? 'REST' : 'NO REST';
     c.bar.setAttribute('stroke-dasharray', p.toFixed(2) + ' 100');
     c.lin.style.setProperty('--p', p.toFixed(2) + '%');   // 横向きで1つだけ大きく出すときの縦棒
     // 先端の光る点と、外側の目盛り（進んだ分だけ点灯）
@@ -1966,6 +2020,7 @@ const RTC = {};
 })();
 // 円の大きさは空いている場所いっぱいに合わせる（横持ちは横並び、縦持ちは縦並び）。時間の文字は円の内側に収まる大きさにする
 function rtSize(){
+  if (SWM) { $('rt').classList.remove('solo'); rtSizeKey = ''; return; }   // ストップウォッチ表示中はタイマーを測らない
   const main = $('rt').querySelector('.rtmain'), pair = $('rtPair');
   const row = innerWidth > innerHeight, gap = 14;
   const W = main.clientWidth, H = main.clientHeight - $('rtRoundBtn').offsetHeight - 10;
@@ -2004,7 +2059,92 @@ function rtSize(){
     c.hint.style.marginTop = Math.floor(d * .04) + 'px';
   }
 }
-addEventListener('resize', () => { if (!$('rt').hidden) rtRender(); });
+addEventListener('resize', () => { if (!$('rt').hidden) { rtRender(); if (SWM) swRender(); } });
+
+/* ---------- ストップウォッチ（タイマー画面の上の切り替えで出す） ---------- */
+// 経過時間は「止めるまでに貯めた時間 acc ＋ 動き出した時刻 t0 からの時間」で数える（画面が止まってもずれない）
+const SW = {running:false, t0:0, acc:0, laps:[], raf:0};   // laps：1周ごとの時間（ミリ秒）
+let SWM = false, swTxt = '', swKey = '', swCur = null;
+const swNow = () => SW.acc + (SW.running ? performance.now() - SW.t0 : 0);
+const swSum = () => SW.laps.reduce((a, b) => a + b, 0);
+// 「分:秒」と「.1/100秒」に分けて返す（1時間を超えたら 時:分:秒 と .1/10秒）
+function fmtSW(ms){
+  const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), h = Math.floor(s / 3600);
+  const mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+  return h ? [h + ':' + mm + ':' + ss, '.' + Math.floor(cs % 100 / 10)] : [mm + ':' + ss, '.' + String(cs % 100).padStart(2, '0')];
+}
+const fmtSWs = ms => fmtSW(ms).join('');
+function swRender(){
+  const [a, b] = fmtSW(swNow());
+  if (a + b !== swTxt) { swTxt = a + b; $('swTime').innerHTML = a + '<small>' + b + '</small>'; }
+  if (swCur) swCur.textContent = fmtSWs(swNow() - swSum());
+  swSize();
+}
+// 数字は実際の幅を測って、空いている横幅いっぱいに（縦持ちは画面の高さの2割まで、横持ちは高さいっぱいまで）
+function swSize(){
+  const m = $('swMain'), W = m.clientWidth, H = m.clientHeight, row = innerWidth > innerHeight;
+  const key = W + 'x' + (row ? H : innerHeight) + ':' + swTxt.length;
+  if (!W || key === swKey) return;
+  swKey = key;
+  const el = $('swTime');
+  el.style.fontSize = '100px';
+  const ratio = el.getBoundingClientRect().width / 100 || 4;
+  el.style.fontSize = Math.floor(Math.min(W * .98 / ratio, row ? H * .9 : innerHeight * .2)) + 'px';
+}
+// ラップの一覧（新しい順）。今計っている周を一番上に。3周以上で一番速い周を緑、遅い周を赤に
+function swLapsRender(){
+  const L = SW.laps, ol = $('swLaps'), n = L.length;
+  let h = '', tot = swSum();
+  const best = n >= 3 ? Math.min(...L) : -1, worst = n >= 3 ? Math.max(...L) : -1;
+  if (n) h += '<li class="cur"><b>ラップ' + (n + 1) + '</b><span></span><em></em></li>';
+  for (let i = n - 1; i >= 0; i--) {
+    h += '<li class="' + (L[i] === best ? 'best' : L[i] === worst ? 'worst' : '') + '"><b>ラップ' + (i + 1) + '</b><span>' + fmtSWs(L[i]) + '</span><em>' + fmtSWs(tot) + '</em></li>';
+    tot -= L[i];
+  }
+  ol.innerHTML = h;
+  swCur = n ? ol.querySelector('.cur span') : null;
+}
+// ボタン：右「スタート／ストップ／再開」、左は動いている間「ラップ」、止めたら「リセット」
+function swUpd(){
+  const t = swNow(), el = $('rt');
+  el.classList.toggle('swrun', SW.running);
+  el.classList.toggle('swpause', !SW.running && t > 0);
+  $('swGo').textContent = SW.running ? 'ストップ' : t > 0 ? '再開' : 'スタート';
+  $('swLap').textContent = SW.running || t === 0 ? 'ラップ' : 'リセット';
+  $('swLap').disabled = !SW.running && t === 0;
+  swLapsRender(); swRender();
+}
+function swLoop(){
+  if (SW.raf) return;
+  const f = () => { SW.raf = 0; if (!SWM || $('rt').hidden) return; swRender(); if (SW.running) SW.raf = requestAnimationFrame(f); };
+  SW.raf = requestAnimationFrame(f);
+}
+function swReset(){ cancelAnimationFrame(SW.raf); Object.assign(SW, {running:false, acc:0, laps:[], raf:0}); swUpd(); }
+$('swGo').onclick = () => {
+  const now = performance.now();
+  if (SW.running) { SW.acc += now - SW.t0; SW.running = false; }
+  else { SW.t0 = now; SW.running = true; swLoop(); }
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+  swUpd();
+};
+$('swLap').onclick = () => {
+  if (SW.running) SW.laps.push(swNow() - swSum());
+  else swReset();
+  swUpd();
+};
+// 切り替え。乱取りタイマーが動いている間は切り替えない（音が鳴り続けて分からなくなるため）
+function swSetMode(on){
+  if (on && RT.running) { toast('タイマーを一時停止すると切り替えられます'); return; }
+  SWM = on;
+  if (cfg.rtMode !== (on ? 'sw' : 'timer')) { cfg.rtMode = on ? 'sw' : 'timer'; saveCfg(); }
+  $('rt').classList.toggle('swm', on); $('swv').hidden = !on;
+  $('mdTimer').setAttribute('aria-pressed', String(!on)); $('mdSw').setAttribute('aria-pressed', String(on));
+  rtSizeKey = ''; swKey = '';
+  if (on) { swUpd(); swLoop(); }
+  rtRender();
+}
+$('mdTimer').onclick = () => swSetMode(false);
+$('mdSw').onclick = () => swSetMode(true);
 
 // 時間・本数をホイールで選ぶ（上下にスクロール、または数字をタップ）
 const RTP_H = 46;
@@ -2034,7 +2174,7 @@ function rtPick(k){
     box.append(ws[0], unit('本'));
   } else {
     const sec = k === 'work' ? cfg.rtWork : cfg.rtRest;
-    $('rtpTitle').textContent = k === 'work' ? '乱取りの時間' : '休憩の時間';
+    $('rtpTitle').textContent = k === 'work' ? 'WORK の時間' : 'REST の時間';
     ws = [rtWheel(0, k === 'work' ? 20 : 10, Math.floor(sec / 60)), rtWheel(0, 59, sec % 60, true)];
     box.append(ws[0], unit('分'), ws[1], unit('秒'));
   }
@@ -2062,6 +2202,7 @@ function openRandori(){
   unlockAudio(); keepAwake();
   $('rt').hidden = false; rtReset();
   clearInterval(RT.iv); RT.iv = setInterval(rtTick, 100);
+  swSetMode(cfg.rtMode === 'sw');   // 前回使っていた方で開く
 }
 $('rtGo').onclick = () => {
   unlockAudio();
@@ -2078,9 +2219,9 @@ $('rtSkip').onclick = () => {
 $('rtReset').onclick = rtReset;
 // 終了は誤って押さないよう、動いている間は2回押しで閉じる
 $('rtExit').onclick = () => {
-  if (RT.running && !RT.exitArm) { RT.exitArm = performance.now() + 3000; $('rtExit').textContent = 'もう一度押すと終了'; return; }
+  if ((RT.running || SW.running) && !RT.exitArm) { RT.exitArm = performance.now() + 3000; $('rtExit').textContent = 'もう一度押すと終了'; return; }
   RT.exitArm = 0; $('rtExit').textContent = '終了';
-  clearInterval(RT.iv); RT.iv = null; rtReset(); $('rt').hidden = true;
+  clearInterval(RT.iv); RT.iv = null; rtReset(); swReset(); $('rt').hidden = true;
 };
 $('btnRandori').onclick = openRandori;
 $('stRandori').onclick = () => { $('st').hidden = true; openRandori(); };
@@ -2119,7 +2260,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 55　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 56　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
