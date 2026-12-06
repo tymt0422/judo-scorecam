@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0d1422">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- 時刻・電池の帯は透けない黒に（透ける設定だと、すぐ下の上部ボタンがiPhoneの効果でぼやけるため） -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="スコアカム">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -36,7 +37,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;
-  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow-x:hidden}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;
   -webkit-user-select:none;user-select:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--clock);outline-offset:2px}
@@ -46,8 +47,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));gap:8px}
 
 /* header */
-.top{display:flex;align-items:center;gap:8px;padding-top:6px}
-.brand{font-weight:800;letter-spacing:.04em;font-size:15px;margin-right:auto;white-space:nowrap}
+.top{display:flex;align-items:center;gap:8px;padding-top:6px;min-width:0}
+.top .ib{flex:none}
+/* 幅が足りないときはアプリ名を省略して、右端のボタンが画面からはみ出さないように */
+.brand{font-weight:800;letter-spacing:.04em;font-size:15px;margin-right:auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .brand small{color:var(--muted);font-weight:600;margin-left:4px}
 .ib{background:var(--panel2);border-radius:10px;padding:8px 11px;font-size:14px;font-weight:700;white-space:nowrap}
 .rec{display:inline-flex;align-items:center;gap:6px}
@@ -61,6 +64,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .stage{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;width:100%;max-height:40vh;
   display:flex;align-items:center;justify-content:center}
 .stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+/* ズームの倍率（タップで1倍に戻す） */
+.zoombadge{position:absolute;right:8px;top:8px;z-index:3;background:rgba(0,0,0,.6);color:#ffd166;border-radius:999px;
+  padding:4px 10px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;border:1px solid rgba(255,255,255,.2)}
 /* カメラ表示中に「カメラなし表示」へ切り替えたときのスコアボード（下のカメラ映像と録画はそのまま続く） */
 .stage #bv{position:absolute;inset:0}
 #btnBoard{background:#2d3f63}
@@ -150,8 +156,8 @@ body.swap #btnOsaeB,body.swap #rpOsaeB{order:1}
 .cards{display:flex;gap:3px;min-width:14px}
 .cards i{width:12px;height:18px;border-radius:2px;background:var(--shido);display:block;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .cards i.r{background:var(--red)}
-.sbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.sbtns.noyuko{grid-template-columns:repeat(4,1fr)}
+.sbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.sbtns.noyuko{grid-template-columns:repeat(2,1fr)}
 .sbtns button{border-radius:9px;padding:11px 2px;font-weight:800;font-size:14px;white-space:nowrap}
 .side.w .sbtns button{background:#dfe4ec;color:var(--white-ink)}
 .side.b .sbtns button{background:var(--b-btn);color:#fff}
@@ -485,8 +491,8 @@ body.viewer .vwexit{display:block;position:absolute;right:max(10px,env(safe-area
   .sname{text-align:center;font-size:16px;flex:none}
   .tally{justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px}
   .sbtns,.sbtns.noyuko{grid-template-columns:1fr 1fr;gap:5px}
-  .sbtns button{padding:12px 2px;font-size:15px}
-  .sbtns:not(.noyuko) button.h{grid-column:1 / -1}   /* 5つのときは反則負を横いっぱいに */
+  .sbtns button{padding:14px 2px;font-size:15px}
+  .sbtns:not(.noyuko) button[data-a="shido"]{grid-column:1 / -1}   /* 3つのときは指導を横いっぱいに */
   .board .osae{min-width:112px;padding:4px 12px}
   .board .osae span{font-size:13px}
   .board .osae b{font-size:clamp(36px,11vw,56px)}
@@ -599,6 +605,7 @@ body.boardon .board{display:none!important}
 
   <div class="stage" id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
+    <button type="button" class="zoombadge" id="zoomBadge" hidden aria-label="ズームを元に戻す">1.0×</button>
     <canvas id="bv" hidden></canvas>
     <video class="src" id="camVideo" playsinline muted autoplay></video>
     <div class="lkbadge" id="lkBadge" hidden></div>
@@ -610,7 +617,6 @@ body.boardon .board{display:none!important}
         <button class="pbtn nc" id="btnNoCam">カメラなし<small>（時間とスコアのみ）</small></button>
       </div>
       <div class="row sub">
-        <button class="gbtn" id="btnDemo">デモ映像で試す</button>
         <button class="gbtn" id="btnView">タブレット・PCに表示</button>
       </div>
       <div class="row sub rtrow">
@@ -653,7 +659,7 @@ body.boardon .board{display:none!important}
         </div>
       </div>
       <div class="sbtns">
-        <button data-a="ippon">一本</button><button data-a="waza">技あり</button><button data-a="yuko" class="yk">有効</button><button data-a="shido">指導</button><button data-a="hansoku" class="h">反則負</button>
+        <button data-a="waza">技あり</button><button data-a="yuko" class="yk">有効</button><button data-a="shido">指導</button>
       </div>
     </section>
 
@@ -668,7 +674,7 @@ body.boardon .board{display:none!important}
         </div>
       </div>
       <div class="sbtns">
-        <button data-a="ippon">一本</button><button data-a="waza">技あり</button><button data-a="yuko" class="yk">有効</button><button data-a="shido">指導</button><button data-a="hansoku" class="h">反則負</button>
+        <button data-a="waza">技あり</button><button data-a="yuko" class="yk">有効</button><button data-a="shido">指導</button>
       </div>
     </section>
 
@@ -750,7 +756,7 @@ body.boardon .board{display:none!important}
     <div class="f"><label for="sQ">画質</label>
       <select id="sQ"><option value="720">標準（720p）</option><option value="1080">高画質（1080p）</option><option value="480">軽量（480p）</option></select></div>
     <div class="f"><label for="sRp">リプレイ開始<small>「リプレイ」で何秒前から再生するか</small></label>
-      <select id="sRp"><option value="5">5秒前</option><option value="10">10秒前</option><option value="15">15秒前</option><option value="30">30秒前</option></select></div>
+      <select id="sRp"><option value="3">3秒前</option><option value="5">5秒前</option><option value="10">10秒前</option><option value="15">15秒前</option><option value="30">30秒前</option></select></div>
     <div class="f"><label for="sAutoRec">試合に合わせて自動で録画<small>「始め」で録画開始、「次の試合」で停止。「録画」を押さなくてもリプレイが見られます</small></label><input type="checkbox" id="sAutoRec"></div>
     <div class="f"><label for="sBz">終了ブザー</label><input type="checkbox" id="sBz"></div>
     <button type="submit" class="done">保存して閉じる</button>
@@ -880,7 +886,7 @@ const LABEL = {ippon:'一本', waza:'技あり', yuko:'有効', shido:'指導', 
 
 /* ---------- settings ---------- */
 const DEF = {nameW:'白', nameB:'青', dur:240, gs:true, yuko:true, awasete:true, oI:20, oW:10, oY:5,
-  overlay:true, audio:true, q:720, buzzer:true, replay:10, facing:'environment', swap:false, color:'red', autoRec:true, cfgVer:2,
+  overlay:true, audio:true, q:720, buzzer:true, replay:5, facing:'environment', swap:false, color:'red', autoRec:true, cfgVer:3,
   rtWork:240, rtRest:60, rtRounds:5,
   rtSnd:'buzzer', rtVol:80, rtWarn:true, rtCount:true};   // 乱取りタイマーの音：種類・大きさ・合図のオンオフ   // 乱取りタイマー：乱取り・休憩の秒数と本数
 let cfg = (() => {
@@ -888,6 +894,8 @@ let cfg = (() => {
     const saved = JSON.parse(localStorage.getItem('judoScoreCam.cfg') || '{}');
     // 既定を赤白に変えたので、以前の版で保存された設定も一度だけ赤白に切り替える（その後は設定で選んだ色を使う）
     if ((saved.cfgVer || 1) < 2) { saved.color = 'red'; saved.cfgVer = 2; }
+    // リプレイの既定を5秒前に変えたので、以前の版で保存された設定も一度だけ5秒前にする
+    if (saved.cfgVer < 3) { saved.replay = 5; saved.cfgVer = 3; }
     return Object.assign({}, DEF, saved);
   } catch (e) { return Object.assign({}, DEF); }
 })();
@@ -1230,7 +1238,53 @@ async function flipCamera(){
   catch (e) { toast('カメラを切り替えられませんでした'); return; }
   camVideo.srcObject = R.cam;
   try { await camVideo.play(); } catch (e) {}
+  setZoom(1);   // カメラを切り替えたらズームは戻す
 }
+
+/* ---------- カメラのズーム（カメラ画面を2本指でピンチ） ---------- */
+// カメラ自体がズームに対応していれば（主にAndroid）カメラのズームを使う。対応していなければ（iPhoneなど）
+// 映像の中央を切り出して拡大する（画面にも録画にも反映。最大4倍）
+const ZM = {z:1, t:0, pend:null};
+const camTrack = () => R.cam && R.cam.getVideoTracks()[0];
+function zoomCaps(){
+  const t = camTrack();
+  try { const c = t && t.getCapabilities && t.getCapabilities().zoom; return c && c.max > c.min ? c : null; } catch (e) { return null; }
+}
+function zoomMax(){ const c = zoomCaps(); return c ? c.max / (c.min || 1) : 4; }
+function setZoom(z){
+  ZM.z = Math.max(1, Math.min(zoomMax(), z));
+  const c = zoomCaps(), t = camTrack();
+  if (c && t) {
+    // 動かしている間は呼びすぎないよう、少し間引いてカメラに伝える
+    ZM.pend = Math.max(c.min, Math.min(c.max, (c.min || 1) * ZM.z));
+    if (!ZM.t) ZM.t = setTimeout(() => { ZM.t = 0; t.applyConstraints({advanced:[{zoom:ZM.pend}]}).catch(() => {}); }, 60);
+  }
+  const b = $('zoomBadge');
+  b.textContent = ZM.z.toFixed(1) + '×';
+  b.hidden = ZM.z < 1.05;
+}
+const zoomHw = () => !!zoomCaps();
+(() => {
+  const st = $('stage');
+  let d0 = 0, z0 = 1;
+  const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  const can = () => R.src === 'cam' && !boardView;
+  st.addEventListener('touchstart', e => {
+    if (e.touches.length === 2 && can()) { d0 = dist(e.touches); z0 = ZM.z; e.preventDefault(); }
+  }, {passive:false});
+  st.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && d0 && can()) { e.preventDefault(); setZoom(z0 * dist(e.touches) / d0); }
+  }, {passive:false});
+  st.addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; });
+  // iPhoneのSafariで画面全体が拡大されないように
+  ['gesturestart', 'gesturechange'].forEach(n => st.addEventListener(n, e => { if (can()) e.preventDefault(); }, {passive:false}));
+  // パソコンで試すとき用：Ctrl＋ホイール（トラックパッドのピンチ）
+  st.addEventListener('wheel', e => {
+    if (!e.ctrlKey || !can()) return;
+    e.preventDefault(); setZoom(ZM.z * Math.exp(-e.deltaY / 200));
+  }, {passive:false});
+  $('zoomBadge').onclick = () => setZoom(1);   // 倍率の表示をタップで元に戻す
+})();
 
 function startDemo(){
   R.src = 'demo';
@@ -1277,7 +1331,10 @@ function drawPip(){
 function draw(){
   if (R.src === 'cam' && camVideo.readyState >= 2 && camVideo.videoWidth) {
     sizeCanvas(camVideo.videoWidth, camVideo.videoHeight);
-    g.drawImage(camVideo, 0, 0, cv.width, cv.height);
+    if (ZM.z > 1.001 && !zoomHw()) {   // カメラがズームに対応していないときは中央を切り出して拡大
+      const vw = camVideo.videoWidth, vh = camVideo.videoHeight, sw = vw / ZM.z, sh = vh / ZM.z;
+      g.drawImage(camVideo, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+    } else g.drawImage(camVideo, 0, 0, cv.width, cv.height);
   } else if (R.src === 'demo') {
     sizeCanvas(1280, 720); drawDemo();
   } else if (R.src === 'none') {
@@ -2260,7 +2317,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 56　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 57　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
@@ -2283,7 +2340,7 @@ $('stForm').addEventListener('submit', e => {
     gs: $('sGs').checked, yuko: $('sYuko').checked, awasete: $('sAwa').checked,
     oI: num('sOI', 20), oW: num('sOW', 10), oY: num('sOY', 5),
     overlay: $('sOv').checked, audio: $('sAu').checked, q: +$('sQ').value, buzzer: $('sBz').checked, autoRec: $('sAutoRec').checked, swap: $('sSwap').checked});
-  saveCfg(); setReplaySec(+$('sRp').value || 10); applyRuleVisibility(); renderLog();
+  saveCfg(); setReplaySec(+$('sRp').value || 5); applyRuleVisibility(); renderLog();
   if (!M.running && !M.result && M.remain === M.dur && !M.gs) { M.dur = M.remain = cfg.dur*1000; }
   $('st').hidden = true;
   if (qBefore !== cfg.q && R.src === 'cam') toast('画質はカメラの再起動（ページ再読み込み）後に反映されます');
@@ -2291,7 +2348,6 @@ $('stForm').addEventListener('submit', e => {
 
 /* ---------- wiring ---------- */
 $('btnCam').onclick = () => { unlockAudio(); startCamera(); };
-$('btnDemo').onclick = () => { unlockAudio(); startDemo(); };
 $('btnNoCam').onclick = () => { unlockAudio(); startNoCam(); };
 function renderCamSetting(){
   $('sCamNow').textContent = R.src === 'cam' ? (cfg.facing === 'user' ? '前面カメラ（自撮り側）' : '背面カメラ') : 'カメラを起動すると切り替えられます';
