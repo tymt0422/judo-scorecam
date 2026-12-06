@@ -490,9 +490,11 @@ body.viewer .vwexit{display:block;position:absolute;right:max(10px,env(safe-area
   .shead{flex-direction:column;align-items:stretch;gap:2px}
   .sname{text-align:center;font-size:16px;flex:none}
   .tally{justify-content:center;gap:8px;flex-wrap:wrap;min-height:30px}
-  .sbtns,.sbtns.noyuko{grid-template-columns:1fr 1fr;gap:5px}
-  .sbtns button{padding:14px 2px;font-size:15px}
-  .sbtns:not(.noyuko) button[data-a="shido"]{grid-column:1 / -1}   /* 3つのときは指導を横いっぱいに */
+  /* 縦持ち：技あり・有効・指導を縦長のボタンで横に3つ並べ、文字は縦書き */
+  .sbtns{grid-template-columns:repeat(3,1fr);gap:5px}
+  .sbtns.noyuko{grid-template-columns:1fr 1fr}
+  .sbtns button{writing-mode:vertical-rl;text-orientation:upright;display:flex;align-items:center;justify-content:center;
+    height:96px;padding:6px 0;font-size:18px;letter-spacing:.12em;line-height:1}
   .board .osae{min-width:112px;padding:4px 12px}
   .board .osae span{font-size:13px}
   .board .osae b{font-size:clamp(36px,11vw,56px)}
@@ -2317,7 +2319,7 @@ $('tmCancel').onclick = () => { $('tm').hidden = true; };
 /* ---------- settings sheet ---------- */
 function openSettings(){
   renderCamSetting();
-  { const m = pickMime(); $('verInfo').textContent = 'バージョン 58　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
+  { const m = pickMime(); $('verInfo').textContent = 'バージョン 59　録画形式：' + (m ? (m.includes('mp4') ? 'MP4' : 'WebM') : '非対応'); }
   $('sNameW').value = cfg.nameW; $('sNameB').value = cfg.nameB; $('sDur').value = String(cfg.dur); $('sSwap').checked = cfg.swap; $('sColor').value = cfg.color; $('sRp').value = String(cfg.replay);
   $('sGs').checked = cfg.gs; $('sYuko').checked = cfg.yuko; $('sAwa').checked = cfg.awasete;
   $('sOI').value = cfg.oI; $('sOW').value = cfg.oW; $('sOY').value = cfg.oY;
